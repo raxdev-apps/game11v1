@@ -919,6 +919,8 @@ RP.board = (() => {
         } } }
     // "On the board" mode: a block dropped on its true place stays there.
     if(mode==='board'&&!cur.locked&&Math.hypot(cur.x,cur.y)<=tol){ cur.x=cur.y=0; cur.locked=true; added.push(...cur.ids); }
+    // With the faint picture on the table, a piece also settles on its true place in the free mode; it stays movable.
+    if(mode!=='board'&&opts.ghost&&!cur.rot&&(cur.x||cur.y)&&Math.hypot(cur.x,cur.y)<=tol){ cur.x=cur.y=0; added.push(...cur.ids); }
     if(!added.length) return added;
     order();
     flash={ids:[...new Set(added)].slice(0,24), t:performance.now()};
@@ -2272,7 +2274,7 @@ const last=ui.lastPuzzle(), lg=$('landGo'); lg.querySelector('span').textContent
   function begin(it,puzzle,opt,groups,elapsed){
     from=where; const image=puzzle.image, phone=innerWidth<=560;
     game={item:it,image,...opt,elapsed,W:puzzle.W,count:puzzle.pieces.length,cheer:0};
-    B.opts.edges=false; B.opts.ghost=!!it.name?.corner; B.opts.big=big; B.opts.table=table(); B.opts.inset=phone?{t:72,r:8,b:152,l:8}:{t:84,r:80,b:104,l:20};
+    B.opts.edges=false; B.opts.ghost=pref.get('ghost',true); B.opts.big=big; B.opts.table=table(); B.opts.inset=phone?{t:72,r:8,b:152,l:8}:{t:84,r:80,b:104,l:20};
     ['edges','peek'].forEach(i=>press(i,false)); press('ghost',B.opts.ghost); press('big',big);
     $('thumbBox').className='hidden'; $('toStudio').classList.add('hidden'); $('gTitle').textContent=title(it);
     const th=$('thumb'); th.width=900; th.height=Math.round(900*image.height/image.width); th.getContext('2d').drawImage(image,0,0,th.width,th.height);
@@ -2300,7 +2302,7 @@ const last=ui.lastPuzzle(), lg=$('landGo'); lg.querySelector('span').textContent
 
   const press=(id,on)=>$(id).setAttribute('aria-pressed',on);
   $('back').onclick=home;
-  $('ghost').onclick=()=>{ press('ghost',B.opts.ghost=!B.opts.ghost); B.invalidate(); };
+  $('ghost').onclick=()=>{ press('ghost',B.opts.ghost=!B.opts.ghost); pref.set('ghost',B.opts.ghost); B.invalidate(); };
   $('edges').onclick=()=>{ press('edges',B.opts.edges=!B.opts.edges); B.invalidate(); toast(t(B.opts.edges?'edgesOn':'edgesOff')); };
   $('big').onclick=()=>{ pref.set('big',big=!big); press('big',big); B.setBig(big,!RP.calm); };
   $('peek').onclick=()=>{ const off=$('thumbBox').classList.toggle('hidden'); $('thumbBox').classList.remove('large'); press('peek',!off); };
