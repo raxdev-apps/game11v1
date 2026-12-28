@@ -2120,7 +2120,7 @@ const last=ui.lastPuzzle(), lg=$('landGo'); lg.querySelector('span').textContent
   const pref={ get(k,d){ try{ const v=localStorage.getItem('rp-'+k); return v===null?d:JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem('rp-'+k,JSON.stringify(v)); }catch(e){} } };
   let owned=pref.get('owned',[]), big=pref.get('big',true), cut=pref.get('cut','classic'), mode=pref.get('mode','free'), look=pref.get('look2','light'), size=pref.get('text',1.2);
   let game=null, timer=0, last=0, saveT=0, downloads=null, filter='', ownImage=null, saves={};
-  const RAIL='kava griva sopek jagoda koca katamaran jelen listi peka mavrica konjicek muckolesa pomol psa travnik turkiz spanjel obala veverica buca kuza zahod slon vrh marjetice lev kanalcek mucek zora mroza jagode papiga islandija medved balon macek fjord konji cvet leopard dolina javor antilopa gorskapot zelva slap tiger grici cesnja lisica borovnice mops bori tukan jezero tjulenj gore'.split(' ');
+  const RAIL='kava griva sopek jagoda koca katamaran jelen listi peka mavrica konjicek muckolesa pomol psa travnik papiga spanjel obala veverica buca kuza zahod slon vrh marjetice lev kanalcek mucek zora mroza jagode turkiz islandija medved balon macek fjord konji cvet leopard dolina javor antilopa gorskapot zelva slap tiger grici cesnja lisica borovnice mops bori tukan jezero tjulenj gore'.split(' ');
   let more=false;
   let item=null, choose=25, seed=1, renew=false; // the open product window
 
