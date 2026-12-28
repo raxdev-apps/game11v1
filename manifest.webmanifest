@@ -3,6 +3,11 @@
  "short_name": "Puzzle Studio",
  "description": "Sestavljanke z velikimi koščki. By RAXDEV.",
  "lang": "sl",
+ "id": "./",
+ "categories": [
+  "games",
+  "entertainment"
+ ],
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
