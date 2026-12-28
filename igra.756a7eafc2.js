@@ -934,7 +934,11 @@ RP.board = (() => {
     while(put.length<n&&!isComplete()){
       let gr, x=0, y=0, rot=0;
       if(mode==='board'){ const free=groups.filter(q=>!q.locked).sort((a,b)=>a.ids.length-b.ids.length); gr=free.find(q=>q.ids.some(i=>near(P.pieces[i]).some(j=>byPiece[j].locked)))||free.find(q=>P.pieces[q.ids[0]].edge)||free[0]; }
-      else { const ref=groups.reduce((a,b)=>b.ids.length>a.ids.length?b:a); for(const i of ref.ids){ const j=near(P.pieces[i]).find(j=>byPiece[j]!==ref); if(j!==undefined){ gr=byPiece[j]; break; } } x=ref.x; y=ref.y; rot=ref.rot; }
+      else {
+        // With the faint picture on the table the helper builds on it, from the middle outwards; otherwise it adds to the largest block.
+        let ref=groups.reduce((a,b)=>b.ids.length>a.ids.length?b:a);
+        if(opts.ghost&&(ref.ids.length===1||(!ref.x&&!ref.y&&!ref.rot))){ const there=groups.filter(q=>!q.x&&!q.y&&!q.rot); if(!there.length){ gr=byPiece[(P.rows>>1)*P.cols+(P.cols>>1)]; put.push(...gr.ids); gr.x=gr.y=gr.rot=0; continue; } ref=there.reduce((a,b)=>b.ids.length>a.ids.length?b:a); }
+        for(const i of ref.ids){ const j=near(P.pieces[i]).find(j=>byPiece[j]!==ref); if(j!==undefined){ gr=byPiece[j]; break; } } x=ref.x; y=ref.y; rot=ref.rot; }
       if(!gr) break; put.push(...gr.ids); gr.x=x; gr.y=y; gr.rot=rot; snap(gr);
     }
     hooks.snap=say; if(put.length){ flash={ids:put.slice(0,24),t:performance.now()}; invalidate(); put.slice(0,n).forEach((_,i)=>setTimeout(()=>hooks.snap(1),i*170)); hooks.change(); } return put.length;
