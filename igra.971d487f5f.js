@@ -1117,9 +1117,9 @@ RP.album = (() => {
 
 'use strict';
 /* Google sign-in and saving through the shared RAXDEV Cloud (assets/rx-cloud/rx-cloud.js, the RX portal).
-   It works only on raxdev-apps.github.io, where Google may return the player; elsewhere progress stays on the device. */
+   It works only on raxdevlab.com, where Google may return the player; elsewhere progress stays on the device. */
 RP.cloud = (() => {
-  const $=id=>document.getElementById(id), live=location.hostname==='raxdev-apps.github.io'; let ui=null;
+  const $=id=>document.getElementById(id), live=location.hostname==='raxdevlab.com'; let ui=null;
   const X=()=>window.RXCloud, user=()=>{ try{ return X()?.user?.()||null; }catch(e){ return null; } };
   function init(tools){
     ui=tools; $('accOk').onclick=()=>$('account').close();
