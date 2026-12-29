@@ -762,7 +762,11 @@ RP.board = (() => {
     cv.addEventListener('pointerdown',down); cv.addEventListener('pointermove',move);
     cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
     cv.addEventListener('contextmenu',e=>e.preventDefault());
-    cv.addEventListener('wheel',e=>{ e.preventDefault(); const d=Math.max(-160,Math.min(160,e.deltaY*(e.deltaMode===1?34:e.deltaMode===2?400:1))); zoomTo(e.clientX,e.clientY,Math.exp(-d*(e.ctrlKey?.011:.0024))); },{passive:false});
+    // The table never moves on a click. The wheel walks left and right (Shift: up and down), Ctrl + wheel zooms.
+    cv.addEventListener('wheel',e=>{ e.preventDefault(); const u=e.deltaMode===1?34:e.deltaMode===2?400:1, cl=v=>Math.max(-160,Math.min(160,v*u));
+      if(e.ctrlKey||e.metaKey) return zoomTo(e.clientX,e.clientY,Math.exp(-cl(e.deltaY)*.011));
+      let dx=cl(e.deltaX), dy=cl(e.deltaY); if(!dx||!dy){ const v=dy||dx; if(e.shiftKey){ dx=0; dy=v; } else { dx=v; dy=0; } }
+      walk(dx*1.2,dy*1.2); },{passive:false});
     cv.addEventListener('pointerleave',()=>{ if(!pointers.size){ lensAt=hov=null; dirty=true; } });
     window.addEventListener('resize',resize);
     addEventListener('keydown',e=>{
@@ -870,8 +874,12 @@ RP.board = (() => {
     if(k>=1) endPour();
   }
   // Dragging near the screen edge scrolls the table.
+  // Walk the view by a number of screen pixels, gently; a piece in the hand stays under the pointer, and the table cannot be lost off screen.
+  function hold(){ const [a,b,c,d]=bounds(), z=view.z; view.x=Math.min(vw*.62-a*z,Math.max(vw*.38-c*z,view.x)); view.y=Math.min(vh*.62-b*z,Math.max(vh*.38-d*z,view.y)); if(drag&&drag.moved){ const [wx,wy]=world(...lastPointer); drag.gr.x=wx+drag.dx; drag.gr.y=wy+drag.dy; } }
+  function walk(dx,dy){ if(!P||reveal||pouring) return; anim=zt=null; if(RP.calm){ view.x-=dx; view.y-=dy; hold(); moved(); return; } slide={vx:(slide?slide.vx:0)-dx/260, vy:(slide?slide.vy:0)-dy/260}; dirty=true; }
+  const nudge=s=>walk(s*vw*.3,0);
   function edgeScroll(){
-    if(!drag||!drag.moved) return;
+    if(!drag||!drag.moved||!drag.touch) return;
     const [sx,sy]=lastPointer, m=46, v=11; let dx=sx<m?v:sx>cv.clientWidth-m?-v:0, dy=sy<m+20?v:sy>cv.clientHeight-m?-v:0;
     // A piece picked up near the edge must not send the table sliding: a side works only once the hand has left it, or clearly pushes further out.
     { const q=drag.free=drag.free||{}, [x,y]=lastPointer, side=(name,on,push)=>{ if(!on) q[name]=1; return on&&(q[name]||push>34); };
@@ -925,25 +933,25 @@ RP.board = (() => {
     const [wx,wy]=world(e.clientX,e.clientY), usable=(e.button===0||e.button===2)&&!reveal;
     const h=usable?grip(e.clientX,e.clientY,e.pointerType==='touch'):null; hov=null;
     if(h&&e.button===2){ rotate(h.gr,h.p); return; }
-    if(h){ const before=snapshot(); groups.splice(groups.indexOf(h.gr),1); groups.push(h.gr); drag={gr:h.gr, p:h.p, id:e.pointerId, sx:e.clientX, sy:e.clientY, dx:h.gr.x-wx, dy:h.gr.y-wy, moved:false, before, was:marked()?.gr===h.gr}; sel=null; hooks.grab(); patch(area(h.gr)); }
+    if(h){ const before=snapshot(); groups.splice(groups.indexOf(h.gr),1); groups.push(h.gr); drag={gr:h.gr, p:h.p, id:e.pointerId, sx:e.clientX, sy:e.clientY, dx:h.gr.x-wx, dy:h.gr.y-wy, moved:false, touch:e.pointerType==='touch', before, was:marked()?.gr===h.gr}; sel=null; hooks.grab(); patch(area(h.gr)); }
     else pan={id:e.pointerId, sx:e.clientX, sy:e.clientY, x:e.clientX-view.x, y:e.clientY-view.y, vx:0, vy:0, t:performance.now(), lx:e.clientX, ly:e.clientY};
   }
   function move(e){
     lensTouch=e.pointerType==='touch'; lensAt=[e.clientX,e.clientY]; if(opts.loupe) dirty=true;
-    if(!pointers.has(e.pointerId)){ if(e.pointerType==='mouse'&&!e.buttons&&!reveal&&!pouring){ const h=grip(e.clientX,e.clientY); if(h?.gr!==hov?.gr||h?.p!==hov?.p){ hov=h; dirty=true; cv.style.cursor=h?'grab':sel?'pointer':'move'; } } return; }
+    if(!pointers.has(e.pointerId)){ if(e.pointerType==='mouse'&&!e.buttons&&!reveal&&!pouring){ const h=grip(e.clientX,e.clientY); if(h?.gr!==hov?.gr||h?.p!==hov?.p){ hov=h; dirty=true; cv.style.cursor=h?'grab':sel?'pointer':'default'; } } return; }
     pointers.set(e.pointerId,[e.clientX,e.clientY]); lastPointer=[e.clientX,e.clientY];
     if(pinch&&pointers.size>=2){ const [a,b]=[...pointers.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]), cx=(a[0]+b[0])/2, cy=(a[1]+b[1])/2;
       view.x+=cx-pinch.cx; view.y+=cy-pinch.cy; zoomAt(cx,cy,d/(pinch.d||d)); pinch={d,cx,cy}; return; }
     if(drag&&e.pointerId===drag.id){
       if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<7) return;
       const [wx,wy]=world(e.clientX,e.clientY); drag.gr.x=wx+drag.dx; drag.gr.y=wy+drag.dy; drag.moved=true; dirty=true; }
-    else if(pan&&e.pointerId===pan.id&&!(opts.loupe&&lensTouch)){ view.x=e.clientX-pan.x; view.y=e.clientY-pan.y; const n=performance.now(), d=Math.max(1,n-pan.t), k=Math.min(1,d/40); pan.vx+=((e.clientX-pan.lx)/d-pan.vx)*k; pan.vy+=((e.clientY-pan.ly)/d-pan.vy)*k; pan.t=n; pan.lx=e.clientX; pan.ly=e.clientY; moved(); }
+    // A press on the bare table moves nothing: the table stays still.
   }
   function up(e){
     pointers.delete(e.pointerId); if(e.pointerType==='touch'){ lensAt=null; dirty=true; }
     if(pointers.size<2) pinch=null;
     if(drag&&e.pointerId===drag.id) drop(e.type==='pointercancel');
-    if(pan&&e.pointerId===pan.id){ if(e.type==='pointerup'&&marked()&&Math.hypot(e.clientX-pan.sx,e.clientY-pan.sy)<9){ pan=null; putSel(e.clientX,e.clientY); return; } if(!RP.calm&&performance.now()-pan.t<60&&Math.hypot(pan.vx,pan.vy)>.15) slide={vx:pan.vx,vy:pan.vy}; pan=null; }
+    if(pan&&e.pointerId===pan.id){ if(e.type==='pointerup'&&marked()&&Math.hypot(e.clientX-pan.sx,e.clientY-pan.sy)<9){ pan=null; putSel(e.clientX,e.clientY); return; } pan=null; }
   }
   function drop(cancelled){
     const d=drag; drag=null;
@@ -1066,7 +1074,7 @@ RP.board = (() => {
     if(anim){ const k=Math.min(1,(now-anim.t)/anim.ms), e=k*k*(3-2*k), a=anim.from, b=anim.to;
       view={z:a.z+(b.z-a.z)*e, x:a.x+(b.x-a.x)*e, y:a.y+(b.y-a.y)*e}; if(k===1) anim=null; moved(); }
     if(zt){ const k=1-Math.exp(-dt/70), near=Math.abs(Math.log(zt.z/view.z))<.002, q=zt; zoomAt(q.sx,q.sy,near?q.z/view.z:Math.pow(q.z/view.z,k)); if(near) zt=null; }
-    if(slide){ view.x+=slide.vx*dt; view.y+=slide.vy*dt; const k=Math.exp(-dt/260); slide.vx*=k; slide.vy*=k; moved(); if(Math.hypot(slide.vx,slide.vy)<.02) slide=null; }
+    if(slide){ view.x+=slide.vx*dt; view.y+=slide.vy*dt; const k=Math.exp(-dt/260); slide.vx*=k; slide.vy*=k; hold(); moved(); if(Math.hypot(slide.vx,slide.vy)<.02) slide=null; }
     edgeScroll(); upkeep(now);
     if(!(dirty||flash||reveal)) return;
     table(g); layers();
@@ -1090,7 +1098,7 @@ RP.board = (() => {
   // Where the player was looking, independent of screen and picture size.
   const spot=()=>({x:(vw/2-view.x)/view.z/P.W, y:(vh/2-view.y)/view.z/P.H, px:view.z*Math.min(P.pw,P.ph)});
   function look(s){ if(!s||!(s.px>0)) return false; bounds(); zt=slide=anim=null; const z=limit(s.px/Math.min(P.pw,P.ph)); view={z,x:vw/2-s.x*P.W*z,y:vh/2-s.y*P.H*z}; moved(); return true; }
-  return { bestTable, beyond, step, help, undo, steps:()=>past.length, past:()=>past.slice(-30), setPast(list,k){ past=(list||[]).map(s=>{ const a=Int32Array.from(s.a); if(k!==1) for(let i=0;i<a.length;i+=4+a[i]){ a[i+1]*=k; a[i+2]*=k; } return {a,note:s.note}; }); hooks.past(); }, spot, look, show, init, load, resize, fit, tidy, zoomBy, pour, setBig, hooks, opts, invalidate, centre,
+  return { bestTable, beyond, step, help, undo, steps:()=>past.length, past:()=>past.slice(-30), setPast(list,k){ past=(list||[]).map(s=>{ const a=Int32Array.from(s.a); if(k!==1) for(let i=0;i<a.length;i+=4+a[i]){ a[i+1]*=k; a[i+2]*=k; } return {a,note:s.note}; }); hooks.past(); }, spot, look, show, init, load, resize, fit, tidy, zoomBy, nudge, walk, view:()=>({...view}), pour, setBig, hooks, opts, invalidate, centre,
     stop(){ cancelAnimationFrame(raf); },
     state:()=>groups.map(gr=>({ids:gr.ids.slice(), x:Math.round(gr.x*10)/10, y:Math.round(gr.y*10)/10, rot:gr.rot, locked:gr.locked})),
     progress(){ const n=P.pieces.length; if(n<2) return 1;
@@ -2389,7 +2397,7 @@ const last=ui.lastPuzzle(), lg=$('landGo'); lg.querySelector('span').textContent
   $('peek').onclick=()=>{ const off=$('thumbBox').classList.toggle('hidden'); $('thumbBox').classList.remove('large'); press('peek',!off); };
   $('thumbBox').onclick=()=>$('thumbBox').classList.toggle('large');
   $('tidy').onclick=()=>{ B.tidy(); press('big',false); };
-  $('zin').onclick=()=>B.zoomBy(1.25); $('zout').onclick=()=>B.zoomBy(.8); $('zfit').onclick=()=>B.show();
+  $('zin').onclick=()=>B.zoomBy(1.25); $('zout').onclick=()=>B.zoomBy(.8); $('zfit').onclick=()=>B.show(); $('zleft').onclick=()=>B.nudge(-1); $('zright').onclick=()=>B.nudge(1);
 
   function loupe(on){ B.opts.loupe=on; press('loupe',on); $('board').style.cursor=on?'none':''; B.invalidate(); if(on) loupeTip(); }
   function loupeTip(){ const seen=pref.get('tips',[]); if(seen.includes('loupe')) return; pref.set('tips',[...seen,'loupe']); toast(t(matchMedia('(hover:none)').matches?'loupeTouch':'loupeMouse'),4000); }
