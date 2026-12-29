@@ -1,11 +1,9 @@
-# Puzzle Studio · by RAXDEV
+# Game11v1 by RAXDEV
 
-Tople, sproščujoče sestavljanke z velikimi koščki, od 25 do 1000 koščkov.
+Enajst sproščujočih iger v enem paketu: Puzzle, Križanka, Sudoku, Kača, Pasjansa, Razbijanje opek, Padajoče kocke, Osmerosmerka, Šah, Mlin in Kdo bo prej doma. Vse igre imajo enake kontrole, velike črke in štiri stopnje. Slovensko in angleško.
 
-Warm, relaxing jigsaw puzzles with large pieces, 25 to 1000 pieces.
+Eleven relaxing games in one pack with one set of controls. Slovenian and English.
 
-https://raxdevlab.com/puzzlestudio/
+Igraj / Play: https://raxdevlab.com/game11v1/
 
-Fotografije: Unsplash 2014–2016 (CC0) in lastne slike. Ikone: Fluent Emoji (MIT), MDI (Apache 2.0). Pisavi: Baloo 2, Nunito (OFL).
-
-© 2026 RAXDEV. Vse pravice pridržane. / All rights reserved.
+Puzzle Studio je v mapi `puzzle/`.

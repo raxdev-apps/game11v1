@@ -477,7 +477,7 @@ RP.corner = (() => {
   const btn=c=>$(c==='mama'?'toMama':'toMati'), marks=()=>{ for(const c in RP.CORNERS) btn(c)?.classList.toggle('locked',!RP.vault.has(c)); };
   function enter(c){ who=c; ui.show('corner'); draw(); $('corner').scrollTop=0; }
   let want='mama', typed='', busy=false;
-  function ask(c){ want=c; typed=''; $('pinIco').innerHTML=`<img src="photos/i-${RP.CORNERS[c].ico}.webp" alt="">`; $('pinT').textContent=t(c+'H'); $('pinMsg').textContent=t('pinP'); dots(); $('pin').showModal(); }
+  function ask(c){ want=c; typed=''; $('pinIco').innerHTML=`<img src="photos/i-${RP.CORNERS[c].ico}.webp" alt="">`; $('pinT').textContent=t('lockedBtn'); $('pinMsg').textContent=t('pinP'); dots(); $('pin').showModal(); }
   const dots=()=>{ [...$('pinDots').children].forEach((d,i)=>d.classList.toggle('on',i<typed.length)); };
   async function digit(d){
     if(busy) return; if(d==='<'){ typed=typed.slice(0,-1); return dots(); } if(typed.length>=4) return; typed+=d; dots(); if(typed.length<4) return;
