@@ -1040,8 +1040,8 @@ RP.cloud = (() => {
     if(live){ const add=n=>new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='/assets/rx-cloud/'+n+'.js'; s.onload=ok; s.onerror=no; document.head.append(s); }); add('rx-cloud').then(()=>add('rx-shop').catch(()=>{})).then(boot,stand); } else { stand(); RP.rx.start(true); }
   }
   function boot(){
-    X().init({ app:'puzzlestudio', compact:true, size:52, slot:'[data-rx-slot]', theme:()=>'light', every:30, keys:/^rp-(album|rx1|helper|activity|known|st-.+|game-.+|best-.+)$/,
-      isEmpty:s=>{ window.RXShop?.cloudSeen(RP.rx.KEY,s); return !s['rp-album']&&!Object.keys(s).some(k=>k.startsWith('rp-st-'))&&!(JSON.parse(s[RP.rx.KEY]||'{}').mrx>0); },
+    X().init({ app:'game11v1', compact:true, size:52, slot:'[data-rx-slot]', theme:()=>'light', every:30, keys:/^(pi-(?!lang$|sound$)|rp-(?:album|helper|activity|known|st-.+)$)/,
+      isEmpty:s=>{ window.RXShop?.cloudSeen(RP.rx.KEY,s); return !s['pi-stats']&&!s['rp-album']&&!Object.keys(s).some(k=>k.startsWith('rp-st-'))&&!(JSON.parse(s[RP.rx.KEY]||'{}').mrx>0); },
       unpack:(cloud,local)=>window.RXShop?RXShop.cloudJoin(RP.rx.KEY,cloud,local):cloud, describe:s=>RP.album.describe(s,RP.i18n.lang), onRestore(){ window.RXShop?.reread(RP.rx.KEY); ui.merge(); } });
     X().onChange(()=>ui.changed()); RP.rx.start(false);
   }
@@ -1052,10 +1052,12 @@ RP.cloud = (() => {
 })();
 
 'use strict';
-/* Povezava z RX ekonomijo: skupna trgovina in menjalnica RXShop (assets/rx-cloud/rx-shop.js), aplikacija 'puzzlestudio'.
+/* Povezava z RX ekonomijo: skupna trgovina in menjalnica RXShop (assets/rx-cloud/rx-shop.js), aplikacija 'game11v1' (ista kot ostalih deset iger).
    Cene veljajo iz tabele rx_shop_items, nagrada iz rx_rewards (glej priklop RX v README). V predogledu teče testna denarnica. */
 RP.rx = (() => {
-  const KEY='rp-rx1'; let S=null, ui=null;
+  const KEY='pi-rx1'; let S=null, ui=null;
+  /* Puzzle in ostalih deset iger imajo eno denarnico in en shranjen napredek. Staro ločeno stanje igre Puzzle (rp-rx1) se enkrat prišteje. */
+  try{ const o=JSON.parse(localStorage.getItem('rp-rx1')||'null'); if(o){ const n=JSON.parse(localStorage.getItem('pi-rx1')||'null')||{mrx:0}; n.mrx=(+n.mrx||0)+(+o.mrx||0); n.own=Object.assign({},o.own,n.own); localStorage.setItem('pi-rx1',JSON.stringify(n)); localStorage.removeItem('rp-rx1'); } }catch(e){}
   const art=(bg,b)=>`<svg viewBox="0 0 64 64" width="64" height="64"><rect width="64" height="64" rx="16" fill="${bg}"/>${b}</svg>`;
   const ITEMS=()=>[
     { id:'pomocnik', gem:1, icon:art('#1f6b63','<path d="M12 52L38 26" stroke="#ffe2ab" stroke-width="6" stroke-linecap="round"/><path d="M44 8l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffcf6b"/><path d="M22 10l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/>'),
@@ -1065,11 +1067,15 @@ RP.rx = (() => {
     { id:'zametna_miza', gem:40, once:true, days:21, toggle:true, icon:art('#8e3b56','<rect x="12" y="16" width="40" height="32" rx="4" fill="#6f2a42" stroke="#ffd3c2" stroke-width="2" stroke-dasharray="4 3"/><circle cx="32" cy="32" r="7" fill="#ffd3c2"/>'),
       t:{sl:['Žametna miza','Mehka miza v barvi vrtnice.'],en:['Velvet table','A soft table in the colour of roses.']}, give(){} },
     { id:'zlat_prah', gem:50, once:true, days:28, toggle:true, icon:art('#4b2743','<path d="M32 8l5 16 16 5-16 5-5 16-5-16-16-5 16-5z" fill="#ffcf6b"/><circle cx="50" cy="50" r="4" fill="#fff3bd"/><circle cx="14" cy="48" r="3" fill="#fff3bd"/>'),
-      t:{sl:['Zlat prah','Ko košček najde svoje mesto, se zaiskri.'],en:['Golden dust','Sparkles when a piece finds its place.']}, give(){} }];
+      t:{sl:['Zlat prah','Ko košček najde svoje mesto, se zaiskri.'],en:['Golden dust','Sparkles when a piece finds its place.']}, give(){} },
+    // za ostalih deset iger
+    {id:'zlata_kaca',gem:30,once:true,days:14,toggle:true,icon:art('#1f6b63','<path d="M12 46c10 8 14-6 22-4s12-2 10-10-12-4-16-8 2-12 12-8" fill="none" stroke="#ffcf4d" stroke-width="8" stroke-linecap="round"/><circle cx="41" cy="16" r="2" fill="#432033"/>'),t:{sl:['Zlata kača','Kača se blešči v zlatu.'],en:['Golden snake','The snake shines in gold.']},give(){}},
+    {id:'zlate_karte',gem:40,once:true,days:21,toggle:true,icon:art('#7d1833','<rect x="20" y="12" width="26" height="40" rx="4" fill="#ffd76b" stroke="#fff3cf" stroke-width="3"/><path d="M33 22l8 10-8 10-8-10z" fill="#a8431c"/>'),t:{sl:['Zlate karte','Zlata hrbtna stran kart v pasjansi.'],en:['Golden cards','Golden card backs in solitaire.']},give(){}},
+    {id:'zvezdna_miza',gem:50,once:true,days:28,toggle:true,icon:art('#2a2150','<circle cx="16" cy="18" r="2" fill="#fff"/><circle cx="48" cy="14" r="3" fill="#ffe9b0"/><path d="M32 18l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#ffcf6b"/>'),t:{sl:['Zvezdna miza','Nočno nebo za vsemi igrami.'],en:['Starry table','A night sky behind every game.']},give(){}}];
   function start(test){
     if(!window.RXShop||S) return;
     if(test){ const w={rxCoins:250,raxDiamonds:60}, subs=[], say=()=>subs.forEach(f=>f()); window.RAXDEV_BRIDGE={ getState:()=>({...w}), addDelta(d){ for(const k in d) w[k]+=d[k]; say(); }, recordForge(r,g){ w.rxCoins-=r; w.raxDiamonds+=g; say(); }, subscribe(f){ subs.push(f); return ()=>{}; } }; }
-    S=RXShop.init({ app:'puzzlestudio', key:KEY, lang:ui.lang, items:ITEMS(), onChange:()=>ui.changed(), toast:ui.toast, preload:!test&&undefined,
+    S=RXShop.init({ app:'game11v1', key:KEY, lang:ui.lang, items:ITEMS(), onChange:()=>ui.changed(), toast:ui.toast, preload:!test&&undefined,
       theme:{bg:'#ffe3d0',head:'#ffc9a8',card:'#fff7f1',dim:'#f6dccb',ink:'#432033',soft:'#7a5261',acc:'#b32b4e',acci:'#fff',accd:'#861a37',ok:'#1f6b63',font:'Nunito,system-ui,sans-serif'},
       sound:k=>k==='tap'?RP.audio.tap():k==='win'?RP.audio.chime():RP.audio.snap(false),
       ...(test?{test:[{t:{sl:'+100 RX',en:'+100 RX'},run(){ RAXDEV_BRIDGE.addDelta({rxCoins:100}); }},{t:{sl:'+50 💎',en:'+50 💎'},run(){ RAXDEV_BRIDGE.addDelta({raxDiamonds:50}); }}]}:{}) });
@@ -1192,6 +1198,10 @@ RP.play = (() => {
   const RULE={sl:['Puzzle','Odpri škatlo in sestavi fotografijo.',['Izberi škatlo in določi število koščkov.','Dotakni se škatle, nato še vrečke, da streseš koščke.','Povleci košček k sosedu. Ko se ujameta, klikne in ostaneta skupaj.','Pomagaj si z orodji: Slika, Predloga, Robovi in Razporedi.','Končano sliko uokviri in shrani.']],en:['Puzzle','Open a box and build the photo.',['Choose a box and the number of pieces.','Tap the box, then the bag, to pour out the pieces.','Drag a piece to its neighbour. When they fit, they click and stay together.','The tools help you: Picture, Guide, Edges and Tidy up.','Frame the finished picture and save it.']]};
   let ui;
   const pack=()=>{ try{ return parent!==window&&parent.RP?.app?parent.RP.app:null; }catch(e){ return null; } }, go=id=>{ const p=pack(); if(p) p.izPuzzle(id); else location.href='../'+(id?'#'+id:''); };
+  /* Zvezdice kot v vseh igrah paketa: vsaka sestavljena slika je ena, do tri na stopnjo. Enako računa paket (js/pravila.js). */
+  const lv=n=>n<=70?0:n<=240?1:n<=620?2:3, LV={sl:['Lahka','Srednja','Težka','Mojstrska'],en:['Easy','Medium','Hard','Master']};
+  function stars(){ const s=[0,0,0,0], a=RP.album.all(); for(const id in a) for(const n in a[id]) s[lv(+n)]=Math.min(3,s[lv(+n)]+1); return s; }
+  const level=n=>{ const v=lv(n), k=stars()[v]; return LV[RP.i18n.lang][v]+' '+'★'.repeat(k)+'☆'.repeat(3-k); };
   function home(){
     const box=$('games'); box.textContent=''; $('homeText').textContent=t('heroP');
     for(const id of IDS){ const b=ui.el('button','gbox ready'), c=ui.el('img'), x=ui.el('span','gt'); b.type='button'; b.dataset.game=id; c.src='photos/g-'+id+(RP.i18n.lang==='en'&&(id==='cross'||id==='words')?'-en':'')+'.webp'; c.alt=''; c.loading='lazy'; c.width=c.height=400; x.append(ui.el('b','',NAME[RP.i18n.lang][id])); b.append(c,x); b.onclick=()=>go(id); box.append(b); }
@@ -1199,7 +1209,7 @@ RP.play = (() => {
   }
   function help(){ const r=RULE[RP.i18n.lang], ol=$('hList'); $('hTitle').textContent=r[0]; $('hLine').textContent=r[1]; ol.textContent=''; r[2].forEach(s=>ol.append(ui.el('li','',s))); $('help').showModal(); }
   function init(o){ ui=o; $('puzHelp').onclick=help; $('hOk').onclick=()=>$('help').close(); document.querySelectorAll('.topack').forEach(b=>b.onclick=e=>{ if(e.metaKey||e.ctrlKey||e.shiftKey) return; e.preventDefault(); go(); }); $('qLang').onclick=()=>{ RP.i18n.set(RP.i18n.lang==='sl'?'en':'sl'); ui.again(); }; }
-  return { init, home, refresh:home, IDS };
+  return { init, home, refresh:home, IDS, stars, level, lv, total:()=>stars().reduce((a,b)=>a+b,0) };
 })();
 RP.lensRim=(g,dpr,x,y,R)=>{
   g.setTransform(dpr,0,0,dpr,0,0); g.save(); g.shadowColor='rgba(50,10,25,.5)'; g.shadowBlur=18*dpr; g.shadowOffsetY=7*dpr;
@@ -1340,7 +1350,7 @@ RP.lensRim=(g,dpr,x,y,R)=>{
   function album(){ rxCard();
     const all=RP.album.all(), mine=PHOTO.concat(OLD).filter(it=>all[it.id]), acts=Math.max(RP.activity.total('puzzle','seconds'),Object.values(saves).reduce((a,s)=>a+(s.elapsed||0),0)), pics=$('albPics'), st=$('albStats'); let pieces=0;
     for(const it of mine) for(const n in all[it.id]) pieces+=n*all[it.id][n].times; for(const id in saves) if(!finished(saves[id])) pieces+=Math.round(percent(saves[id])/100*saves[id].count);
-    st.textContent=''; for(const [big,small] of [[t('albN',{a:mine.filter(i=>PHOTO.includes(i)).length,b:PHOTO.length}),''],[pieces.toLocaleString(RP.i18n.lang),t('albPcs')],[acts>=3600?Math.floor(acts/3600)+' h '+Math.floor(acts/60%60)+' min':acts&&acts<60?Math.ceil(acts)+' s':Math.floor(acts/60)+' min',t('albTime')]]){ const d=el('div'); d.append(el('b','',big)); if(small) d.append(el('span','',small)); st.append(d); }
+    st.textContent=''; for(const [big,small] of [['★ '+RP.play.total()+' / 12',t('albStars')],[t('albN',{a:mine.filter(i=>PHOTO.includes(i)).length,b:PHOTO.length}),''],[pieces.toLocaleString(RP.i18n.lang),t('albPcs')],[acts>=3600?Math.floor(acts/3600)+' h '+Math.floor(acts/60%60)+' min':acts&&acts<60?Math.ceil(acts)+' s':Math.floor(acts/60)+' min',t('albTime')]]){ const d=el('div'); d.append(el('b','',big)); if(small) d.append(el('span','',small)); st.append(d); }
     pics.textContent=''; for(const it of mine.sort((a,b)=>last_(all[b.id])-last_(all[a.id]))){ const [n,r]=RP.album.best(it.id), b=el('button','framed'); b.type='button'; b.append(thumb(it),el('b','',title(it)),el('small','',`${n} ${t('pcs')}, ${t('bestT',{t:fmt(r.best)})}`)); b.onclick=()=>openProduct(it); pics.append(b); }
     if(!mine.length){ const e=el('div','ghostframe'); e.append(el('p','',t('albEmpty'))); pics.append(e); }
     const u=RP.cloud.user(), c=$('signCard'); c.textContent=''; const g=el('span','bigG'); g.innerHTML=u?I.svg('check'):RP.cloud.G; c.append(g,el('h3','',t(u?'signedH':'signH')),el('p','',u?t('signedP',{name:u.user_metadata?.full_name||u.email||''}):t('signP')));
@@ -1384,7 +1394,7 @@ RP.lensRim=(g,dpr,x,y,R)=>{
     if(keep){ const p=percent(sv); $('pSaved').querySelector('i').style.width=p+'%'; $('pMeta').textContent=`${finished(sv)?t('done'):t('progress',{p})}. ${sv.count} ${t('pcs')}, ${t(sv.cut||'classic').toLowerCase()}, ${t('m_'+(sv.mode||'free')).toLowerCase()}, ${fmt(sv.elapsed)}.`; }
     const os=$('ownPick'); os.textContent='';
     if(own){ if(empty) os.append(el('p','hint',t('ownText'))); else if(!keep){ const b=el('button','btn'); b.append(t('changePhoto')); I.set(b,'camera'); b.style.marginTop='14px'; b.onclick=()=>$('file').click(); os.append(b); } }
-    picks('sizePick',SIZES,choose,n=>String(count(n,item)),v=>{ choose=v; drawProduct(); },E.canPlaySize); $('sizeHint').textContent=t('s'+choose);
+    picks('sizePick',SIZES,choose,n=>String(count(n,item)),v=>{ choose=v; drawProduct(); },E.canPlaySize); $('sizeHint').textContent=RP.play.level(count(choose,item))+'. '+t('s'+choose);
     picks('cutPick',CUTS,cut,(v,b)=>{ const c=el('canvas'); c.width=c.height=104; const g=c.getContext('2d'); g.translate(24,24); g.fillStyle=getComputedStyle(document.body).getPropertyValue(v===cut?'--on-pick':'--go'); g.fill(RP.pieces.sample(v,56)); b.append(c); return t(v); },v=>{ pref.set('cut',cut=v); drawProduct(); });
     picks('modePick',MODES,mode,(v,b)=>{ const s=el('span'); s.append(el('b','',t('m_'+v)),el('small','',t('h_'+v))); b.append(s); I.set(b,v); },v=>{ pref.set('mode',mode=v); drawProduct(); });
     $('bigSw').checked=big;
@@ -1502,7 +1512,7 @@ RP.lensRim=(g,dpr,x,y,R)=>{
   B.hooks.turn=()=>A.turn();
   B.hooks.change=()=>{ const p=B.progress(); if(game&&p>game.paid){ if(!helping){ const n=RP.rx.earn(Math.round((p-game.paid)*game.count)*10); game.won=(game.won||0)+n; } game.paid=p; } queueSave(); stats(); cheer(); };
   B.hooks.snap=n=>{ A.snap(n>=8); try{ if(navigator.userActivation?.hasBeenActive) navigator.vibrate?.(18); }catch(e){} };
-  B.hooks.done=()=>{ A.chime(); const first=!game.fin; game.fin=true; if(first) RP.activity.add('puzzle','solved'); if(first&&game.item.id!=='own') RP.album.done(game.item.id,game.count,game.elapsed); save(); RP.album.flush(); RP.cloud.progress(); if(first&&!inside()){ game.won=(game.won||0)+RP.rx.earn(game.count*2); if(game.count>=960) RP.rx.big('tisoc_koscev'); } $('toStudio').classList.remove('hidden'); setTimeout(()=>{ if(game&&B.complete()&&!$('game').classList.contains('hidden')) openStudio(); },900); };
+  B.hooks.done=()=>{ A.chime(); const first=!game.fin; game.fin=true; if(first) RP.activity.add('puzzle','solved'); if(first&&game.item.id!=='own'){ const was=RP.play.total(); RP.album.done(game.item.id,game.count,game.elapsed); game.star=RP.play.total()>was; } save(); RP.album.flush(); RP.cloud.progress(); if(first&&!inside()){ game.won=(game.won||0)+RP.rx.earn(game.count*2); } $('toStudio').classList.remove('hidden'); setTimeout(()=>{ if(game&&B.complete()&&!$('game').classList.contains('hidden')) openStudio(); },900); };
   // One step back, always. Pieces placed by the helper were not rewarded, so taking them back restores the count too.
   function steps(){ $('undo').disabled=!B.steps(); }
   B.hooks.past=steps;
@@ -1543,7 +1553,7 @@ RP.lensRim=(g,dpr,x,y,R)=>{
     picks('frames',S.FRAMES,S.st.frame,(v,b)=>{ b.append(S.swatch(v)); return t(v); },v=>{ if(v==='royal'&&!inside()&&!RP.rx.has('zlat_okvir')) return RP.rx.open('zlat_okvir'); S.st.frame=v; studioControls(); render(); },E.canUseFrame);
     picks('mats',S.MATS,S.st.mat,(v,b)=>{ b.style.background=v; b.setAttribute('aria-label',`${t('mat')} ${S.MATS.indexOf(v)+1}`); },v=>{ S.st.mat=v; studioControls(); render(); });
   }
-  function openStudio(){ $('result').textContent=t('result',{n:game.count,t:fmt(game.elapsed)})+(game.won?' '+t('rxEarn',{n:game.won}):''); show('studio'); studioControls(); render(); }
+  function openStudio(){ $('result').textContent=t('result',{n:game.count,t:fmt(game.elapsed)})+(game.won?' '+t('rxEarn',{n:game.won}):'')+(game.star?' '+t('newStar',{l:RP.play.level(game.count)}):''); show('studio'); studioControls(); render(); }
   $('toStudio').onclick=openStudio;
   $('matw').oninput=e=>{ S.st.width=+e.target.value; render(); };
   $('caption').oninput=e=>{ S.st.caption=e.target.value; render(); };
