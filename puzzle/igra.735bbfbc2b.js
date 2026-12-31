@@ -1434,7 +1434,7 @@ RP.lensRim=(g,dpr,x,y,R)=>{
   let opening=false;
   // Waits for the photograph, with a message only when it takes a while.
   async function ready(it){
-    if(opening) return undefined; opening=true; const slow=setTimeout(()=>toast(t('loadingPic'),8000),350);
+    if(opening) return undefined; opening=true; const slow=setTimeout(()=>{ toast(t('loadingPic'),8000); const k=document.createElement('rx-kocke'); k.setAttribute('size','26'); k.setAttribute('aria-hidden','true'); $('toast').prepend(k); },350);
     try{ const i=await fetchFull(it)||RP.demos.make(it.art,RP.HD); clearTimeout(slow); $('toast').classList.remove('on'); return i; }
     catch(e){ clearTimeout(slow); toast(t('noPic'),4500); return undefined; } finally{ opening=false; }
   }
