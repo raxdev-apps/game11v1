@@ -1,4 +1,4 @@
-# Game11v1 by RAXDEV
+# Game11v1 by RAXDEVLAB
 
 Enajst sproščujočih iger v enem paketu: Puzzle, Križanka, Sudoku, Kača, Pasjansa, Razbijanje opek, Padajoče kocke, Osmerosmerka, Šah, Mlin in Kdo bo prej doma. Vse igre imajo enake kontrole, velike črke in tri ali štiri stopnje. Slovensko in angleško.
 
