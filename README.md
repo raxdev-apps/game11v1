@@ -6,4 +6,4 @@ Eleven relaxing games in one pack with one set of controls. Slovenian and Englis
 
 Igraj / Play: https://raxdevlab.com/game11v1/
 
-Puzzle Studio je v mapi `puzzle/`.
+Puzzle je v mapi `puzzle/`.
