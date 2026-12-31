@@ -1194,7 +1194,7 @@ RP.play = (() => {
   const pack=()=>{ try{ return parent!==window&&parent.RP?.app?parent.RP.app:null; }catch(e){ return null; } }, go=id=>{ const p=pack(); if(p) p.izPuzzle(id); else location.href='../'+(id?'#'+id:''); };
   function home(){
     const box=$('games'); box.textContent=''; $('homeText').textContent=t('heroP');
-    for(const id of IDS){ const b=ui.el('button','gbox ready'), c=ui.el('img'), x=ui.el('span','gt'); b.type='button'; b.dataset.game=id; c.src='photos/g-'+id+'.webp'; c.alt=''; c.loading='lazy'; c.width=c.height=400; x.append(ui.el('b','',NAME[RP.i18n.lang][id])); b.append(c,x); b.onclick=()=>go(id); box.append(b); }
+    for(const id of IDS){ const b=ui.el('button','gbox ready'), c=ui.el('img'), x=ui.el('span','gt'); b.type='button'; b.dataset.game=id; c.src='photos/g-'+id+(RP.i18n.lang==='en'&&(id==='cross'||id==='words')?'-en':'')+'.webp'; c.alt=''; c.loading='lazy'; c.width=c.height=400; x.append(ui.el('b','',NAME[RP.i18n.lang][id])); b.append(c,x); b.onclick=()=>go(id); box.append(b); }
     const last=ui.lastPuzzle(), lg=$('landGo'); lg.querySelector('span').textContent=last?t('contPuzzle',last):t('heroGo'); lg.classList.toggle('long',!!last); I.set(lg,last?'play':'box'); lg.onclick=last?last.go:ui.toGallery;
   }
   function help(){ const r=RULE[RP.i18n.lang], ol=$('hList'); $('hTitle').textContent=r[0]; $('hLine').textContent=r[1]; ol.textContent=''; r[2].forEach(s=>ol.append(ui.el('li','',s))); $('help').showModal(); }
